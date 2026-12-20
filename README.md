@@ -73,7 +73,7 @@ requirements.txt
 
 ```bash
 pip install -r requirements.txt
-mkdir -p data && cp <course files> data/workforce_train_data.csv data/workforce_test_data.csv
+mkdir -p data   # then put workforce_train_data.csv and workforce_test_data.csv in data/
 jupyter notebook Workforce_Outlook_Classification.ipynb   # reproduces every number and figure
 streamlit run app.py                                      # the interface
 ```
