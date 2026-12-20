@@ -3,7 +3,7 @@
 Course project for the Machine Learning course: predict the 2030 employment outlook of a job
 (`future_outlook`, 4 classes) from its profile, on the 20,000-row Workforce dataset.
 
-**Live interface:** _added below once deployed_
+**Live interface:** [workforce-outlook-classifier.streamlit.app](https://workforce-outlook-classifier.streamlit.app/)
 **Notebook:** [`Workforce_Outlook_Classification.ipynb`](Workforce_Outlook_Classification.ipynb)
 
 ## The point of this version: the label leak
