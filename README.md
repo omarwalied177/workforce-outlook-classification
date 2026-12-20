@@ -60,6 +60,25 @@ The two leaders are statistically different but not in one direction: on accurac
 class. Soft voting over RF + HGB + LR reaches 0.8460 macro F1, which is inside the ±0.005 cross-validation
 spread, so the single 0.67 MB model ships.
 
+## The interface
+
+Two entry points, both running the same exported pipeline, so a row typed into the form and the same row
+inside a CSV get the same answer:
+
+- **Single profile** — the twelve fields as a form; one prediction, the four class probabilities, the model's
+  overall permutation importance, and **what moved this prediction**: each field is swept across its whole
+  range with the other eleven held fixed, and the table shows how far the probability of the predicted class
+  travels. That is a statement about one row, not about the model.
+- **Batch CSV** — upload a file with the same twelve columns (a template is downloadable in the app), and
+  every row is predicted at once: counts per class, the confidence distribution, a preview table, and a
+  download that keeps every input column and adds `predicted_outlook`, `prob_*` per class, `confidence`,
+  `row_status` and `rejected_reason`. Up to 5,000 rows per file.
+
+Bad input is reported, never guessed at. A missing column, a file with no rows, an unknown job title, a value
+outside 0-1, a salary that is not a number, or a completely empty row are listed with the row number and the
+reason, and every other row is still predicted. Nothing is silently dropped: rejected rows appear in the
+download with their reason.
+
 ## Repository layout
 
 ```
