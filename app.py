@@ -67,6 +67,10 @@ div[data-testid="stForm"] label { font-size: 0.82rem; font-weight: 500; color: #
 .stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {
     background: #1e40af; color: #ffffff;
 }
+.stButton > button p, div[data-testid="stFormSubmitButton"] > button p,
+.stButton > button span, div[data-testid="stFormSubmitButton"] > button span {
+    color: #ffffff !important; font-weight: 600;
+}
 
 .result { background: #ffffff; border: 1px solid #e4e7ec; border-radius: 14px;
           padding: 1.1rem 1.25rem; }
