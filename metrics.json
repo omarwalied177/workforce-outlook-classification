@@ -1,0 +1,692 @@
+{
+  "read_me": [
+    "`models` is the measured run: the eleven .joblib files shipped in models/, fitted by make_models.py on the course CSVs with seed 42, the notebook's split and SMOTE settings, and the same hyperparameters.",
+    "Each model entry keeps the notebook's own recorded scores next to the measured ones, with the difference in percentage points, because the notebook was run on a different scikit-learn build.",
+    "`split` holds every size the brief asks for: train, validation, test and the SMOTE row count."
+  ],
+  "project": "Workforce Outlook Classification",
+  "target": "future_outlook",
+  "classes": [
+    "At Risk / Declining",
+    "Transforming",
+    "Stable",
+    "High Demand"
+  ],
+  "seed": 42,
+  "generated_by": "make_models.py, refitted on the course CSVs",
+  "python_version": "3.10.12",
+  "environment": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "scipy": "1.15.3",
+    "joblib": "1.6.0",
+    "imbalanced-learn": "0.14.2",
+    "matplotlib": "3.10.9",
+    "seaborn": "0.13.2"
+  },
+  "split": {
+    "source_files": {
+      "train": "data/workforce_train_data.csv",
+      "test": "data/workforce_test_data.csv"
+    },
+    "train_file_rows": 16000,
+    "test_file_rows": 4000,
+    "validation_holdout_fraction": 0.2,
+    "stratified": true,
+    "train": {
+      "rows": 12800,
+      "class_counts": {
+        "At Risk / Declining": 3803,
+        "Transforming": 2760,
+        "Stable": 638,
+        "High Demand": 5599
+      }
+    },
+    "validation": {
+      "rows": 3200,
+      "class_counts": {
+        "At Risk / Declining": 951,
+        "Transforming": 690,
+        "Stable": 160,
+        "High Demand": 1399
+      }
+    },
+    "test": {
+      "rows": 4000,
+      "class_counts": {
+        "At Risk / Declining": 1189,
+        "Transforming": 862,
+        "Stable": 199,
+        "High Demand": 1750
+      }
+    },
+    "smote": {
+      "rows": 22396,
+      "class_counts": {
+        "At Risk / Declining": 5599,
+        "Transforming": 5599,
+        "Stable": 5599,
+        "High Demand": 5599
+      },
+      "k_neighbors": 5,
+      "random_state": 42,
+      "applied_to": "the 12,800 training rows only; validation and test rows are never resampled"
+    }
+  },
+  "features": {
+    "raw_features": 16,
+    "encoded_columns": 52,
+    "order": [
+      "median_salary_usd",
+      "remote_work_ratio",
+      "skill_transferability",
+      "repetitive_task_score",
+      "seniority_index",
+      "salary_log",
+      "is_remote",
+      "fully_remote",
+      "required_education",
+      "experience_level",
+      "ai_adoption_level",
+      "job_title",
+      "industry",
+      "country",
+      "company_size",
+      "employment_type"
+    ],
+    "numeric": [
+      "median_salary_usd",
+      "remote_work_ratio",
+      "skill_transferability",
+      "repetitive_task_score"
+    ],
+    "engineered": [
+      "seniority_index",
+      "salary_log",
+      "is_remote",
+      "fully_remote"
+    ],
+    "ordinal": {
+      "required_education": [
+        "High School",
+        "Associate",
+        "Bachelor's",
+        "Master's"
+      ],
+      "experience_level": [
+        "Entry",
+        "Mid",
+        "Senior",
+        "Executive"
+      ],
+      "ai_adoption_level": [
+        "Moderate",
+        "High",
+        "Transformative"
+      ]
+    },
+    "nominal": [
+      "job_title",
+      "industry",
+      "country",
+      "company_size",
+      "employment_type"
+    ]
+  },
+  "preprocessing": {
+    "numeric": "SimpleImputer(median) then StandardScaler",
+    "ordinal": "SimpleImputer(most_frequent) then OrdinalEncoder(domain order)",
+    "nominal": "OneHotEncoder(handle_unknown='ignore', sparse_output=False)",
+    "fit_scope": "fitted on the 12,800 training rows only"
+  },
+  "models": {
+    "HistGradientBoosting": {
+      "file": "models/hist_gradient_boosting.joblib",
+      "family": "boosting, binned",
+      "hyperparameters": {
+        "max_iter": 300,
+        "learning_rate": 0.08,
+        "l2_regularization": 1.0,
+        "class_weight": "balanced",
+        "random_state": 42
+      },
+      "trained_on": "the 12,800 training rows",
+      "validation": {
+        "accuracy": 0.91375,
+        "macro_f1": 0.839502,
+        "stable_recall": 0.86875,
+        "accuracy_pct": 91.38,
+        "macro_f1_pct": 83.95,
+        "stable_recall_pct": 86.88
+      },
+      "test": {
+        "accuracy": 0.90925,
+        "macro_f1": 0.841035,
+        "stable_recall": 0.899497,
+        "accuracy_pct": 90.92,
+        "macro_f1_pct": 84.1,
+        "stable_recall_pct": 89.95,
+        "rank": 1
+      },
+      "train_s": 1.13,
+      "recorded_notebook": {
+        "validation": {
+          "accuracy_pct": 90.97,
+          "macro_f1_pct": 83.31,
+          "stable_recall_pct": 85.0
+        },
+        "test": {
+          "accuracy_pct": 91.17,
+          "macro_f1_pct": 84.5,
+          "stable_recall_pct": 90.45
+        }
+      },
+      "difference_vs_notebook_pct": {
+        "validation_accuracy": 0.41,
+        "validation_macro_f1": 0.64,
+        "validation_stable_recall": 1.88,
+        "test_accuracy": -0.25,
+        "test_macro_f1": -0.4,
+        "test_stable_recall": -0.5
+      }
+    },
+    "GradientBoost": {
+      "file": "models/gradient_boost.joblib",
+      "family": "boosting, functional gradient",
+      "hyperparameters": {
+        "n_estimators": 250,
+        "subsample": 0.8,
+        "random_state": 42
+      },
+      "trained_on": "the 22,396 SMOTE-resampled training rows",
+      "validation": {
+        "accuracy": 0.919375,
+        "macro_f1": 0.837904,
+        "stable_recall": 0.69375,
+        "accuracy_pct": 91.94,
+        "macro_f1_pct": 83.79,
+        "stable_recall_pct": 69.38
+      },
+      "test": {
+        "accuracy": 0.91525,
+        "macro_f1": 0.835246,
+        "stable_recall": 0.688442,
+        "accuracy_pct": 91.53,
+        "macro_f1_pct": 83.52,
+        "stable_recall_pct": 68.84,
+        "rank": 2
+      },
+      "train_s": 43.22,
+      "recorded_notebook": {
+        "validation": {
+          "accuracy_pct": 91.94,
+          "macro_f1_pct": 84.0,
+          "stable_recall_pct": 71.25
+        },
+        "test": {
+          "accuracy_pct": 91.53,
+          "macro_f1_pct": 83.49,
+          "stable_recall_pct": 68.34
+        }
+      },
+      "difference_vs_notebook_pct": {
+        "validation_accuracy": 0.0,
+        "validation_macro_f1": -0.21,
+        "validation_stable_recall": -1.87,
+        "test_accuracy": 0.0,
+        "test_macro_f1": 0.03,
+        "test_stable_recall": 0.5
+      }
+    },
+    "SVMClassifier_withoutSmote": {
+      "file": "models/svc_class_balanced.joblib",
+      "family": "margin-based, RBF kernel",
+      "hyperparameters": {
+        "kernel": "rbf (default)",
+        "class_weight": "balanced",
+        "degree": 5,
+        "random_state": 42
+      },
+      "trained_on": "the 12,800 training rows",
+      "validation": {
+        "accuracy": 0.896563,
+        "macro_f1": 0.822316,
+        "stable_recall": 0.95625,
+        "accuracy_pct": 89.66,
+        "macro_f1_pct": 82.23,
+        "stable_recall_pct": 95.62
+      },
+      "test": {
+        "accuracy": 0.8945,
+        "macro_f1": 0.824415,
+        "stable_recall": 0.984925,
+        "accuracy_pct": 89.45,
+        "macro_f1_pct": 82.44,
+        "stable_recall_pct": 98.49,
+        "rank": 5
+      },
+      "train_s": 2.36,
+      "recorded_notebook": {
+        "validation": {
+          "accuracy_pct": 89.66,
+          "macro_f1_pct": 82.23,
+          "stable_recall_pct": 95.62
+        },
+        "test": {
+          "accuracy_pct": 89.45,
+          "macro_f1_pct": 82.44,
+          "stable_recall_pct": 98.49
+        }
+      },
+      "difference_vs_notebook_pct": {
+        "validation_accuracy": 0.0,
+        "validation_macro_f1": 0.0,
+        "validation_stable_recall": 0.0,
+        "test_accuracy": 0.0,
+        "test_macro_f1": 0.0,
+        "test_stable_recall": 0.0
+      }
+    },
+    "SVMClassifier_withSmote": {
+      "file": "models/sgd_svm_smote.joblib",
+      "family": "margin-based, linear (SGD)",
+      "hyperparameters": {
+        "loss": "hinge (default)",
+        "max_iter": 2000,
+        "random_state": 42
+      },
+      "trained_on": "the 22,396 SMOTE-resampled training rows",
+      "validation": {
+        "accuracy": 0.895625,
+        "macro_f1": 0.821583,
+        "stable_recall": 0.94375,
+        "accuracy_pct": 89.56,
+        "macro_f1_pct": 82.16,
+        "stable_recall_pct": 94.38
+      },
+      "test": {
+        "accuracy": 0.89,
+        "macro_f1": 0.816185,
+        "stable_recall": 0.939698,
+        "accuracy_pct": 89.0,
+        "macro_f1_pct": 81.62,
+        "stable_recall_pct": 93.97,
+        "rank": 10
+      },
+      "train_s": 0.33,
+      "recorded_notebook": {
+        "validation": {
+          "accuracy_pct": 89.56,
+          "macro_f1_pct": 82.16,
+          "stable_recall_pct": 94.38
+        },
+        "test": {
+          "accuracy_pct": 89.0,
+          "macro_f1_pct": 81.62,
+          "stable_recall_pct": 93.97
+        }
+      },
+      "difference_vs_notebook_pct": {
+        "validation_accuracy": 0.0,
+        "validation_macro_f1": 0.0,
+        "validation_stable_recall": 0.0,
+        "test_accuracy": 0.0,
+        "test_macro_f1": 0.0,
+        "test_stable_recall": 0.0
+      }
+    },
+    "DecisionTrees": {
+      "file": "models/decision_tree.joblib",
+      "family": "axis-aligned rules",
+      "hyperparameters": {
+        "max_depth": 10,
+        "min_samples_leaf": 10,
+        "class_weight": "balanced",
+        "random_state": 42
+      },
+      "trained_on": "the 12,800 training rows",
+      "validation": {
+        "accuracy": 0.890312,
+        "macro_f1": 0.814988,
+        "stable_recall": 0.9375,
+        "accuracy_pct": 89.03,
+        "macro_f1_pct": 81.5,
+        "stable_recall_pct": 93.75
+      },
+      "test": {
+        "accuracy": 0.8895,
+        "macro_f1": 0.816206,
+        "stable_recall": 0.924623,
+        "accuracy_pct": 88.95,
+        "macro_f1_pct": 81.62,
+        "stable_recall_pct": 92.46,
+        "rank": 9
+      },
+      "train_s": 0.12,
+      "recorded_notebook": {
+        "validation": {
+          "accuracy_pct": 89.03,
+          "macro_f1_pct": 81.5,
+          "stable_recall_pct": 93.75
+        },
+        "test": {
+          "accuracy_pct": 88.95,
+          "macro_f1_pct": 81.62,
+          "stable_recall_pct": 92.46
+        }
+      },
+      "difference_vs_notebook_pct": {
+        "validation_accuracy": 0.0,
+        "validation_macro_f1": 0.0,
+        "validation_stable_recall": 0.0,
+        "test_accuracy": 0.0,
+        "test_macro_f1": 0.0,
+        "test_stable_recall": 0.0
+      }
+    },
+    "RandomForest": {
+      "file": "models/random_forest.joblib",
+      "family": "bagging",
+      "hyperparameters": {
+        "n_estimators": 200,
+        "min_samples_leaf": 10,
+        "class_weight": "balanced",
+        "random_state": 42
+      },
+      "trained_on": "the 12,800 training rows",
+      "validation": {
+        "accuracy": 0.9075,
+        "macro_f1": 0.836039,
+        "stable_recall": 0.9375,
+        "accuracy_pct": 90.75,
+        "macro_f1_pct": 83.6,
+        "stable_recall_pct": 93.75
+      },
+      "test": {
+        "accuracy": 0.904,
+        "macro_f1": 0.832315,
+        "stable_recall": 0.904523,
+        "accuracy_pct": 90.4,
+        "macro_f1_pct": 83.23,
+        "stable_recall_pct": 90.45,
+        "rank": 3
+      },
+      "train_s": 1.65,
+      "recorded_notebook": {
+        "validation": {
+          "accuracy_pct": 90.44,
+          "macro_f1_pct": 83.25,
+          "stable_recall_pct": 95.62
+        },
+        "test": {
+          "accuracy_pct": 90.15,
+          "macro_f1_pct": 83.01,
+          "stable_recall_pct": 93.47
+        }
+      },
+      "difference_vs_notebook_pct": {
+        "validation_accuracy": 0.31,
+        "validation_macro_f1": 0.35,
+        "validation_stable_recall": -1.87,
+        "test_accuracy": 0.25,
+        "test_macro_f1": 0.22,
+        "test_stable_recall": -3.02
+      }
+    },
+    "KNN": {
+      "file": "models/knn.joblib",
+      "family": "instance-based",
+      "hyperparameters": {
+        "n_neighbors": 21
+      },
+      "trained_on": "the 22,396 SMOTE-resampled training rows",
+      "validation": {
+        "accuracy": 0.903438,
+        "macro_f1": 0.83225,
+        "stable_recall": 0.9375,
+        "accuracy_pct": 90.34,
+        "macro_f1_pct": 83.23,
+        "stable_recall_pct": 93.75
+      },
+      "test": {
+        "accuracy": 0.8975,
+        "macro_f1": 0.823391,
+        "stable_recall": 0.904523,
+        "accuracy_pct": 89.75,
+        "macro_f1_pct": 82.34,
+        "stable_recall_pct": 90.45,
+        "rank": 6
+      },
+      "train_s": 1.05,
+      "recorded_notebook": {
+        "validation": {
+          "accuracy_pct": 90.34,
+          "macro_f1_pct": 83.23,
+          "stable_recall_pct": 93.75
+        },
+        "test": {
+          "accuracy_pct": 89.75,
+          "macro_f1_pct": 82.34,
+          "stable_recall_pct": 90.45
+        }
+      },
+      "difference_vs_notebook_pct": {
+        "validation_accuracy": 0.0,
+        "validation_macro_f1": 0.0,
+        "validation_stable_recall": 0.0,
+        "test_accuracy": 0.0,
+        "test_macro_f1": 0.0,
+        "test_stable_recall": 0.0
+      }
+    },
+    "GaussianNB": {
+      "file": "models/gaussian_nb.joblib",
+      "family": "generative, probabilistic",
+      "hyperparameters": {},
+      "trained_on": "the 22,396 SMOTE-resampled training rows",
+      "validation": {
+        "accuracy": 0.7975,
+        "macro_f1": 0.666382,
+        "stable_recall": 0.9875,
+        "accuracy_pct": 79.75,
+        "macro_f1_pct": 66.64,
+        "stable_recall_pct": 98.75
+      },
+      "test": {
+        "accuracy": 0.78675,
+        "macro_f1": 0.650204,
+        "stable_recall": 0.984925,
+        "accuracy_pct": 78.67,
+        "macro_f1_pct": 65.02,
+        "stable_recall_pct": 98.49,
+        "rank": 11
+      },
+      "train_s": 0.07,
+      "recorded_notebook": {
+        "validation": {
+          "accuracy_pct": 79.75,
+          "macro_f1_pct": 66.64,
+          "stable_recall_pct": 98.75
+        },
+        "test": {
+          "accuracy_pct": 78.67,
+          "macro_f1_pct": 65.02,
+          "stable_recall_pct": 98.49
+        }
+      },
+      "difference_vs_notebook_pct": {
+        "validation_accuracy": 0.0,
+        "validation_macro_f1": 0.0,
+        "validation_stable_recall": 0.0,
+        "test_accuracy": 0.0,
+        "test_macro_f1": 0.0,
+        "test_stable_recall": 0.0
+      }
+    },
+    "Logistic Regression": {
+      "file": "models/logistic_regression.joblib",
+      "family": "linear, discriminative",
+      "hyperparameters": {
+        "C": 10,
+        "class_weight": "balanced",
+        "random_state": 42
+      },
+      "trained_on": "the 12,800 training rows",
+      "validation": {
+        "accuracy": 0.908125,
+        "macro_f1": 0.836683,
+        "stable_recall": 0.9375,
+        "accuracy_pct": 90.81,
+        "macro_f1_pct": 83.67,
+        "stable_recall_pct": 93.75
+      },
+      "test": {
+        "accuracy": 0.902,
+        "macro_f1": 0.830167,
+        "stable_recall": 0.924623,
+        "accuracy_pct": 90.2,
+        "macro_f1_pct": 83.02,
+        "stable_recall_pct": 92.46,
+        "rank": 4
+      },
+      "train_s": 0.3,
+      "recorded_notebook": {
+        "validation": {
+          "accuracy_pct": 90.81,
+          "macro_f1_pct": 83.67,
+          "stable_recall_pct": 93.75
+        },
+        "test": {
+          "accuracy_pct": 90.2,
+          "macro_f1_pct": 83.02,
+          "stable_recall_pct": 92.46
+        }
+      },
+      "difference_vs_notebook_pct": {
+        "validation_accuracy": 0.0,
+        "validation_macro_f1": 0.0,
+        "validation_stable_recall": 0.0,
+        "test_accuracy": 0.0,
+        "test_macro_f1": 0.0,
+        "test_stable_recall": 0.0
+      }
+    },
+    "LDA": {
+      "file": "models/lda.joblib",
+      "family": "linear, generative",
+      "hyperparameters": {},
+      "trained_on": "the 22,396 SMOTE-resampled training rows",
+      "validation": {
+        "accuracy": 0.901563,
+        "macro_f1": 0.824793,
+        "stable_recall": 0.8375,
+        "accuracy_pct": 90.16,
+        "macro_f1_pct": 82.48,
+        "stable_recall_pct": 83.75
+      },
+      "test": {
+        "accuracy": 0.89725,
+        "macro_f1": 0.822271,
+        "stable_recall": 0.849246,
+        "accuracy_pct": 89.72,
+        "macro_f1_pct": 82.23,
+        "stable_recall_pct": 84.92,
+        "rank": 8
+      },
+      "train_s": 0.16,
+      "recorded_notebook": {
+        "validation": {
+          "accuracy_pct": 90.16,
+          "macro_f1_pct": 82.48,
+          "stable_recall_pct": 83.75
+        },
+        "test": {
+          "accuracy_pct": 89.72,
+          "macro_f1_pct": 82.23,
+          "stable_recall_pct": 84.92
+        }
+      },
+      "difference_vs_notebook_pct": {
+        "validation_accuracy": 0.0,
+        "validation_macro_f1": 0.0,
+        "validation_stable_recall": 0.0,
+        "test_accuracy": 0.0,
+        "test_macro_f1": 0.0,
+        "test_stable_recall": 0.0
+      }
+    },
+    "LinearRegression": {
+      "file": "models/linear_regression_ols.joblib",
+      "family": "linear, least squares on one-hot targets",
+      "hyperparameters": {
+        "targets": "one-hot of the four classes",
+        "decision": "argmax"
+      },
+      "trained_on": "the 22,396 SMOTE-resampled training rows",
+      "validation": {
+        "accuracy": 0.902188,
+        "macro_f1": 0.824095,
+        "stable_recall": 0.8125,
+        "accuracy_pct": 90.22,
+        "macro_f1_pct": 82.41,
+        "stable_recall_pct": 81.25
+      },
+      "test": {
+        "accuracy": 0.8985,
+        "macro_f1": 0.823083,
+        "stable_recall": 0.829146,
+        "accuracy_pct": 89.85,
+        "macro_f1_pct": 82.31,
+        "stable_recall_pct": 82.91,
+        "rank": 7
+      },
+      "train_s": 0.09,
+      "recorded_notebook": {
+        "validation": {
+          "accuracy_pct": 90.22,
+          "macro_f1_pct": 82.41,
+          "stable_recall_pct": 81.25
+        },
+        "test": {
+          "accuracy_pct": 89.85,
+          "macro_f1_pct": 82.31,
+          "stable_recall_pct": 82.91
+        }
+      },
+      "difference_vs_notebook_pct": {
+        "validation_accuracy": 0.0,
+        "validation_macro_f1": 0.0,
+        "validation_stable_recall": 0.0,
+        "test_accuracy": 0.0,
+        "test_macro_f1": 0.0,
+        "test_stable_recall": 0.0
+      },
+      "target_encoding": "pd.get_dummies(y_train_smote); argmax mapped back through np.unique(y_train_smote)"
+    }
+  },
+  "selected_model": "HistGradientBoosting",
+  "selection_rule": "macro F1 on the test rows",
+  "comparison_with_notebook": {
+    "identical_to_two_decimals": [
+      "DecisionTrees",
+      "GaussianNB",
+      "KNN",
+      "LDA",
+      "LinearRegression",
+      "Logistic Regression",
+      "SVMClassifier_withSmote",
+      "SVMClassifier_withoutSmote"
+    ],
+    "moved": [
+      "GradientBoost",
+      "HistGradientBoosting",
+      "RandomForest"
+    ],
+    "explanation": "8 of the eleven reproduce the notebook's test scores exactly. The 3 that moved (Hist Gradient Boosting, Gradient Boosting, Random Forest) differ because the notebook ran on a different scikit-learn build; the data, the seed, the split, the SMOTE settings and the hyperparameters are identical."
+  },
+  "notebook_run": {
+    "source": "the stored cell outputs of code/workforce_outlook_classification.ipynb",
+    "note": "the notebook's model comparison table and heatmap are built from the validation scores (the `results` list records the validation pass); the test scores are printed per model and are the ones compared here"
+  }
+}

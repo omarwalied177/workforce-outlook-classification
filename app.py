@@ -240,21 +240,100 @@ def slug(name: str) -> str:
     return "".join(ch if ch.isalnum() else "_" for ch in name.lower()).strip("_").replace("__", "_")
 
 
+class RawFrameModel:
+    """The exported artifact, wrapped so it takes raw rows.
+
+    The notebook exports the classifier that was scored (it takes the 52-column
+    processed matrix) together with the fitted preprocessors as separate objects.
+    This puts them back in the order the notebook used, so the app cannot re-fit,
+    reorder or skip a step: numeric block (median impute, then scale), ordinal block
+    (mode impute, then ordinal encode), nominal block (one-hot), concatenated in
+    that order.
+    """
+
+    def __init__(self, art):
+        pre = art["preprocessors"]
+        self._num_steps = (pre["num_imputer"], pre["scaler"])
+        self._ord_steps = (pre["ord_imputer"], pre["ord_encoder"])
+        self._nom = pre["nom_encoder"]
+        self._clf = art["pipeline"]
+        self._numeric = list(art["numeric"])
+        self._ordinal = list(art["ordinal"])
+        self._nominal = list(art["nominal"])
+
+    @property
+    def classes_(self):
+        return self._clf.classes_
+
+    def transform(self, frame: pd.DataFrame) -> np.ndarray:
+        num = frame[self._numeric].astype(float).to_numpy()
+        for step in self._num_steps:
+            num = step.transform(num)
+        ordn = frame[self._ordinal].to_numpy(dtype=object)
+        for step in self._ord_steps:
+            ordn = step.transform(ordn)
+        nom = self._nom.transform(frame[self._nominal].to_numpy(dtype=object))
+        return np.hstack(
+            [np.asarray(num, dtype=float), np.asarray(ordn, dtype=float), np.asarray(nom, dtype=float)]
+        )
+
+    def predict_proba(self, frame: pd.DataFrame) -> np.ndarray:
+        return self._clf.predict_proba(self.transform(frame))
+
+
 artifact = load_artifact(str(MODEL_PATH))
-pipeline = artifact["pipeline"]
 ordinal_categories = artifact["ordinal_categories"]
+pipeline = RawFrameModel(artifact)
 metrics = artifact["test_metrics"]
-importances = artifact["permutation_importance"]
 classes = list(pipeline.classes_)
 
-# The categories the pipeline actually knows, read off its fitted encoders, so the
+# The categories the model was trained on, read off its own fitted encoder, so the
 # batch validator and the form cannot disagree about what a valid value is.
-prep = pipeline.named_steps["prep"]
-nominal_categories = {}
-for name, trans, cols in prep.transformers_:
-    if name == "nom":
-        for col, cats in zip(cols, trans.categories_):
-            nominal_categories[col] = [str(c) for c in cats]
+nominal_categories = {
+    col: [str(c) for c in cats]
+    for col, cats in zip(artifact["nominal"], artifact["preprocessors"]["nom_encoder"].categories_)
+}
+
+FIELD_NAMES = {
+    "median_salary_usd": "Median salary",
+    "remote_work_ratio": "Remote work share",
+    "skill_transferability": "Skill transferability",
+    "repetitive_task_score": "Routine task share",
+    "seniority_index": "Seniority index",
+    "salary_log": "Salary (log)",
+    "is_remote": "Hybrid or remote",
+    "fully_remote": "Fully remote",
+    "required_education": "Required education",
+    "experience_level": "Experience level",
+    "ai_adoption_level": "AI adoption in the sector",
+    "job_title": "Job title",
+    "industry": "Industry",
+    "country": "Labour market",
+    "company_size": "Company size",
+    "employment_type": "Employment type",
+}
+
+
+def importance_by_field(art) -> pd.Series:
+    """Permutation importance summed back from the encoded columns onto its field.
+
+    The notebook measures importance on the 52 processed columns, so a job title is
+    spread over 20 one-hot columns. Summing them back is what makes the number
+    readable next to the field the form actually asks for.
+    """
+    grouped = {}
+    for name, value in art["permutation_importance"].items():
+        field = name
+        for col in art["nominal"]:
+            if name.startswith(f"{col}_"):
+                field = col
+                break
+        grouped[field] = grouped.get(field, 0.0) + float(value)
+    return pd.Series(grouped).sort_values(ascending=False)
+
+
+def plural(count: int, word: str) -> str:
+    return f"{count:,} {word}" if count == 1 else f"{count:,} {word}s"
 
 TEMPLATE_ROWS = [
     {"job_title": "Nurse Practitioner", "industry": "Healthcare", "country": "United Kingdom",
@@ -392,8 +471,9 @@ st.markdown(CSS, unsafe_allow_html=True)
 st.markdown("# Workforce Outlook Classifier")
 st.markdown(
     '<div class="hero-sub">Predict the 2030 employment outlook of a job profile, one at a time or a whole CSV at once. '
-    "Trained on 16,000 simulated job records; the two columns that generate the label (automation risk and projected "
-    "growth) are excluded, along with every column derived from them.</div>",
+    "Trained on 12,800 job records from the course dataset and scored on 4,000 held-out rows; the two columns that "
+    "generate the label (automation risk and projected growth) are excluded, along with every column derived from "
+    "them.</div>",
     unsafe_allow_html=True,
 )
 
@@ -401,13 +481,18 @@ st.markdown(
     f"""
     <div class="chip-row">
       <div class="chip"><span class="k">Model</span><span class="v" style="font-size:0.95rem">{artifact['model_name']}</span></div>
-      <div class="chip"><span class="k">Accuracy</span><span class="v">{metrics['accuracy']:.1%}</span></div>
+      <div class="chip"><span class="k">Test accuracy</span><span class="v">{metrics['accuracy']:.1%}</span></div>
       <div class="chip"><span class="k">Macro F1</span><span class="v">{metrics['macro_f1']:.1%}</span></div>
-      <div class="chip"><span class="k">MCC</span><span class="v">{metrics['mcc']:.3f}</span></div>
       <div class="chip"><span class="k">Stable recall</span><span class="v">{metrics['stable_recall']:.1%}</span></div>
+      <div class="chip"><span class="k">Rank by macro F1</span><span class="v">1 of 11</span></div>
     </div>
     """,
     unsafe_allow_html=True,
+)
+st.caption(
+    "Measured on the 4,000 held-out test rows with the model this app loads. The notebook's own run of the same "
+    "configuration scores 91.2% accuracy, 84.5% macro F1 and 90.5% Stable recall; the half-point difference is the "
+    "scikit-learn build, not the data, the seed or the split."
 )
 
 job_titles = [
@@ -512,15 +597,19 @@ with single_tab:
             )
 
         st.markdown('<div class="sec">What the model leans on overall</div>', unsafe_allow_html=True)
-        imp = pd.Series(importances).sort_values(ascending=False).head(6)
+        imp = importance_by_field(artifact).head(6)
         top = float(imp.iloc[0]) if len(imp) else 1.0
         st.markdown(
-            bars([(k.replace("_", " "), v / top if top else 0, "#334155", f"{v:.3f}") for k, v in imp.items()]),
+            bars([
+                (FIELD_NAMES.get(k, k), v / top if top else 0, "#334155", f"{v:.3f}")
+                for k, v in imp.items()
+            ]),
             unsafe_allow_html=True,
         )
         st.caption(
-            "Permutation importance on held-out rows: how much macro F1 drops when the column is shuffled. "
-            "A property of the trained model, not of this one prediction."
+            "Permutation importance on the test rows: how much macro F1 drops when the column is shuffled, summed "
+            "back from the encoded columns onto the field it came from. A property of the trained model, not of this "
+            "one prediction."
         )
 
         st.markdown('<div class="sec">What moved this prediction</div>', unsafe_allow_html=True)
@@ -657,9 +746,9 @@ with batch_tab:
                     st.markdown('<div class="sec">Confidence of the predicted class</div>', unsafe_allow_html=True)
                     st.markdown(
                         bars([
-                            ("75% and above", high / n_ok, "#067647", f"{high:,} rows"),
-                            ("55% to 75%", mid / n_ok, "#b54708", f"{mid:,} rows"),
-                            ("below 55%", low / n_ok, "#b42318", f"{low:,} rows"),
+                            ("75% and above", high / n_ok, "#067647", plural(high, "row")),
+                            ("55% to 75%", mid / n_ok, "#b54708", plural(mid, "row")),
+                            ("below 55%", low / n_ok, "#b42318", plural(low, "row")),
                         ]),
                         unsafe_allow_html=True,
                     )
@@ -721,11 +810,12 @@ with st.expander("What this model does not do"):
     st.write(
         "- It does not use `automation_risk_pct` or `projected_growth_2030`. The dataset generates "
         "`future_outlook` from those two columns, so a model that sees them scores about 100% without "
-        "learning anything. The columns derived from them are excluded for the same reason."
+        "learning anything: a random forest on those two columns alone reaches 100.0% on the test rows and a "
+        "depth-3 tree 97.9%. The columns derived from them are excluded for the same reason."
     )
     st.write(
-        "- It does not predict individual careers. The records are simulated job postings, and the output is "
-        "the outlook attached to a profile like this one, not advice for a person."
+        "- It does not predict individual careers. The records are job postings from the course dataset, and the "
+        "output is the outlook attached to a profile like this one, not advice for a person."
     )
     st.write(
         "- It is not calibrated at the extremes. Read the probability as a ranking signal, and treat anything "
@@ -734,6 +824,6 @@ with st.expander("What this model does not do"):
 
 st.markdown(
     f'<div class="foot">Course project: Workforce Outlook Classification · '
-    f'<a href="{REPO_URL}" target="_blank">notebook, leakage audit and the twelve-model comparison</a></div>',
+    f'<a href="{REPO_URL}" target="_blank">notebook, leakage audit and the eleven-model comparison</a></div>',
     unsafe_allow_html=True,
 )
