@@ -100,7 +100,7 @@ build, not the data:
 | the other eight | identical to the notebook | - |
 
 The rank order is the same in both runs and Hist Gradient Boosting is first either way. The app loads this
-refitted model, so the figures in its header (90.9% accuracy, 84.1% macro F1, 90.0% Stable recall) are the
+refitted model, so the figures in its header (90.9% accuracy, 84.1% macro F1, 89.9% Stable recall) are the
 refit's, not the notebook's. `metrics.json` holds both blocks for every model, with the split sizes.
 
 ## The interface
