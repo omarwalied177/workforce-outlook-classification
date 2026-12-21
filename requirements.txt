@@ -1,10 +1,10 @@
 # What the Streamlit interface needs.
 #
-# The model file (workforce_outlook_model.joblib) was fitted with these exact library
-# versions, so they are pinned: a different scikit-learn build moves the scores by up to
-# half a point even with the same data, seed, split and hyperparameters (see README).
+# scikit-learn is pinned exactly: the model file was fitted with 1.7.2, and a different
+# build moves the scores by up to half a point even with the same data, seed, split and
+# hyperparameters (see README). The rest are floors; the artifact loads on any numpy 2.x.
 streamlit>=1.49
 scikit-learn==1.7.2
-numpy==2.2.6
-pandas==2.3.3
-joblib==1.6.0
+numpy>=2.0
+pandas>=2.0
+joblib>=1.3
