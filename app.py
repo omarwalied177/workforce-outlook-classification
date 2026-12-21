@@ -37,6 +37,12 @@ CLASS_BLURB = {
     "At Risk / Declining": "High exposure to automation and shrinking employment by 2030.",
 }
 ORDER = ["At Risk / Declining", "Transforming", "Stable", "High Demand"]
+# The artifact stores the class name; the report writes it with spaces.
+MODEL_LABELS = {
+    "HistGradientBoosting": "Hist Gradient Boosting",
+    "GradientBoost": "Gradient Boosting",
+    "RandomForest": "Random Forest",
+}
 
 RAW_COLUMNS = [
     "job_title", "industry", "country", "company_size", "employment_type",
@@ -480,7 +486,7 @@ st.markdown(
 st.markdown(
     f"""
     <div class="chip-row">
-      <div class="chip"><span class="k">Model</span><span class="v" style="font-size:0.95rem">{artifact['model_name']}</span></div>
+      <div class="chip"><span class="k">Model</span><span class="v" style="font-size:0.95rem">{MODEL_LABELS.get(artifact['model_name'], artifact['model_name'])}</span></div>
       <div class="chip"><span class="k">Test accuracy</span><span class="v">{metrics['accuracy']:.1%}</span></div>
       <div class="chip"><span class="k">Macro F1</span><span class="v">{metrics['macro_f1']:.1%}</span></div>
       <div class="chip"><span class="k">Stable recall</span><span class="v">{metrics['stable_recall']:.1%}</span></div>
