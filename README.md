@@ -56,6 +56,8 @@ restate the label. That distinction is what the audit is for.
 Eleven classifiers, one split (12,800 train / 3,200 validation / 4,000 test, seed 42), the same preprocessing,
 scored once on the test file. Ranked by macro F1, because `Stable` is 5% of the rows and accuracy hides that.
 
+![Class balance](figures/01_target_distribution.png)
+
 | # | model | trained on | test accuracy | test macro F1 | Stable recall |
 |---|---|---|---|---|---|
 | 1 | **Hist Gradient Boosting** (shipped) | raw 12,800 | 91.17 | **84.50** | 90.45 |
